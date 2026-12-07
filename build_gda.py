@@ -10,8 +10,8 @@ BioWare's prcscr_o_shale.gda (a PRCSCR table of the Stone Prisoner offer).
 
 A new table keeps its source's layout: same structs, same columns.
 
-Usage (from the dao-modman checkout, which provides the GDA and ERF readers):
-    uv run python <this file> "<game dir>" <output folder>
+Usage (Python 3, nothing else; daofiles.py next to this file reads the game's files):
+    python <this file> "<game dir>" <output folder>
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ import struct
 import sys
 from pathlib import Path
 
-from dao_modman.core import erf, gff
+import daofiles
 
 # The required attribute's value. The column has no known name, only its hash; the column
 # before it (b15c2b51) names the attribute, 2 = Dexterity for all four talents.
@@ -76,7 +76,7 @@ _NONE = 0xFFFFFFFF
 
 def first_row_id(source: bytes) -> int:
     """The ID of a table's first row."""
-    rows = gff.read_gda(source, ["ID"])
+    rows = daofiles.read_gda(source, ["ID"])
     if not rows:
         raise ValueError("the table has no rows")
     return int(rows[0]["ID"])
@@ -105,7 +105,7 @@ def build(source: bytes, changes_by_row: dict[int, dict[str | int, int | str]]) 
     column_of = {h: i for i, h in enumerate(hashes)}
 
     (row_count,) = struct.unpack_from("<I", source, base + rows_at)
-    id_field = row_fields[column_of[gff.column_id("ID")]][3]
+    id_field = row_fields[column_of[daofiles.column_id("ID")]][3]
     source_rows = {}
     for r in range(row_count):
         at = base + rows_at + 4 + r * row_size
@@ -136,7 +136,7 @@ def build(source: bytes, changes_by_row: dict[int, dict[str | int, int | str]]) 
                 raw = source[base + value : base + value + 4 + length * 2]
                 struct.pack_into("<I", row, offset, add_string(raw))
         for name, new in changes.items():
-            index = column_of[name if isinstance(name, int) else gff.column_id(name)]
+            index = column_of[name if isinstance(name, int) else daofiles.column_id(name)]
             _label, kind, _flags, offset = row_fields[index]
             if kind == _STRING:
                 text = str(new).encode("utf-16-le")
@@ -153,9 +153,9 @@ def build(source: bytes, changes_by_row: dict[int, dict[str | int, int | str]]) 
 
 
 def read_from(archive_path: Path, name: str) -> bytes:
-    archive = erf.open_archive(archive_path)
+    archive = daofiles.open_archive(archive_path)
     entry = next(e for e in archive.entries if e.name.lower() == name)
-    return erf.read(archive, entry)
+    return daofiles.read(archive, entry)
 
 
 def main() -> None:
