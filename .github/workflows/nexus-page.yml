@@ -1,0 +1,40 @@
+# The Nexus mod page's summary and description, from nexus/summary.txt and
+# nexus/description.bbcode (BBCode, as the page editor stores it). Runs when they change on
+# main, or by hand; skipped until NEXUS_MOD_ID is set (release.yml lists the Nexus setup).
+name: Nexus page
+
+on:
+  push:
+    branches: [main]
+    paths: ["nexus/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexus-page
+  cancel-in-progress: true
+
+jobs:
+  update:
+    if: vars.NEXUS_MOD_ID != ''
+    runs-on: ubuntu-latest
+    environment: nexus
+    steps:
+      - uses: actions/checkout@v7
+      - name: Send summary and description
+        env:
+          NEXUSMODS_API_KEY: ${{ secrets.NEXUSMODS_API_KEY }}
+          GAME_SCOPED_ID: ${{ vars.NEXUS_MOD_ID }}
+        run: |
+          api=https://api.nexusmods.com/v3
+          # the page URL's number is only unique within the game; the API wants the mod's id
+          id="$(curl -fsS -H "apikey: $NEXUSMODS_API_KEY" \
+            "$api/games/dragonage/mods/$GAME_SCOPED_ID" | jq -r '.data.id // .id')"
+          jq -n --rawfile summary nexus/summary.txt --rawfile description nexus/description.bbcode \
+            '{summary: ($summary | rtrimstr("\n")), description: $description}' > body.json
+          curl -sS --fail-with-body -X PATCH "$api/mods/$id" \
+            -H "apikey: $NEXUSMODS_API_KEY" -H "Content-Type: application/json" \
+            --data-binary @body.json
+          echo "Updated mod $GAME_SCOPED_ID"
