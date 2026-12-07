@@ -1,14 +1,31 @@
-# Started by pushing a tag (git tag -a v1.0 -m "<notes>"; git push origin v1.0): zips the
-# committed mod folder, creates a GitHub release with the tag message as notes, and uploads
-# the zip to Nexus as a new version of the mod's file.
+# Started by hand (Actions → Release → Run workflow, or `gh workflow run release.yml`, with
+# `-f version=1.0.0` for a version of your own): the next version from the conventional
+# commits, the committed mod folder zipped, then the tag on that commit and a GitHub release
+# with the changes since the last one as notes (scripts/changelog.py), then the zip on Nexus
+# as a new version of the mod's file, with the same notes as its changelog.
 #
 # Nothing is built here: the tables need the game's files and the scripts BioWare's toolset,
-# neither of which a runner has. They are built locally and committed (README, "Releasing").
+# neither of which a runner has. Before releasing, locally:
+#   1. build_gda.py changed: run it again (README, "Building").
+#   2. source/ changed: recompile in the toolset, aw_dualweapon_h first, then every script
+#      that includes it. Move the .ncs from Documents\BioWare\Dragon Age\packages\core\
+#      override\toolsetexport\ into override/aw-dual-weapon/ and empty toolsetexport. The
+#      check below cannot tell a stale .ncs from a fresh one.
+#   3. Test in game, commit sources and built files together.
+#
+# Nexus: create the mod page and upload its first file by hand; then in the repository
+# settings, an environment "nexus" with the secret NEXUSMODS_API_KEY, and the variables
+# NEXUS_MOD_ID (the number in the mod page's URL) and NEXUS_FILE_ID. The page text comes from
+# nexus/ (nexus-page.yml).
 name: Release
 
 on:
-  push:
-    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, e.g. 1.0.0 (empty: derived from the commits)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -21,19 +38,41 @@ env:
   MOD: override/aw-dual-weapon
 
 jobs:
-  package:
+  version:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     outputs:
+      tag: ${{ steps.version.outputs.tag }}
       version: ${{ steps.version.outputs.version }}
-      zip: ${{ steps.version.outputs.zip }}
     steps:
       - uses: actions/checkout@v7
-      - name: Version and zip name from the tag
+        with:
+          fetch-depth: 0
+      - name: Determine the version
         id: version
+        env:
+          REQUESTED: ${{ inputs.version }}
         run: |
-          version="${GITHUB_REF_NAME#v}"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "zip=aw-dual-weapon-$version.zip" >> "$GITHUB_OUTPUT"
+          if [ -n "$REQUESTED" ]; then
+            tag="v${REQUESTED#v}"
+          else
+            tag="v$(python3 scripts/changelog.py next-version)"
+          fi
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            echo "::error::$tag already exists"
+            exit 1
+          fi
+          echo "Releasing $tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+
+  package:
+    needs: version
+    runs-on: ubuntu-latest
+    outputs:
+      zip: ${{ steps.zip.outputs.zip }}
+    steps:
+      - uses: actions/checkout@v7
       - name: Check the mod folder is complete
         run: |
           missing=0
@@ -48,46 +87,57 @@ jobs:
           done
           exit "$missing"
       - name: Zip
+        id: zip
         env:
-          ZIP: ${{ steps.version.outputs.zip }}
-        run: zip -j -X "$ZIP" "$MOD"/*
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          zip="aw-dual-weapon-$VERSION.zip"
+          zip -j -X "$zip" "$MOD"/*
+          echo "zip=$zip" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7
         with:
           name: mod
-          path: ${{ steps.version.outputs.zip }}
+          path: ${{ steps.zip.outputs.zip }}
 
   github-release:
-    needs: package
+    needs: [version, package]
     runs-on: ubuntu-latest
     permissions:
-      contents: write # create the GitHub release
+      contents: write # push the tag, create the GitHub release
     outputs:
-      notes: ${{ steps.notes.outputs.notes }}
+      changelog: ${{ steps.notes.outputs.changelog }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the notes are written from the history
       - uses: actions/download-artifact@v8
         with:
           name: mod
-      - name: Notes from the tag message
+      - name: Notes since the last release
         id: notes
-        run: |
-          # the checkout leaves the tag lightweight: fetch the annotated one
-          git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
-          git tag -l --format='%(contents)' "$GITHUB_REF_NAME" > notes.md
-          {
-            echo "notes<<NOTES_END"
-            cat notes.md
-            echo "NOTES_END"
-          } >> "$GITHUB_OUTPUT"
-      - name: Create the GitHub release
         env:
-          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}
+        run: |
+          python3 scripts/changelog.py notes "$TAG" > notes.md
+          {
+            echo "changelog<<CHANGELOG_END"
+            python3 scripts/changelog.py notes "$TAG" --plain
+            echo "CHANGELOG_END"
+          } >> "$GITHUB_OUTPUT"
+      - name: Tag the commit and create the GitHub release, with the zip
+        env:
+          TAG: ${{ needs.version.outputs.tag }}
           ZIP: ${{ needs.package.outputs.zip }}
-          VERSION: ${{ needs.package.outputs.version }}
-        run: gh release create "$GITHUB_REF_NAME" --title "$VERSION" --notes-file notes.md --verify-tag "$ZIP"
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "$TAG"
+          git push origin "$TAG"
+          gh release create "$TAG" --title "${TAG#v}" --notes-file notes.md --verify-tag "$ZIP"
 
   nexus:
-    needs: [package, github-release]
+    needs: [version, package, github-release]
     if: vars.NEXUS_FILE_ID != '' # skipped until the Nexus page and its first file exist
     runs-on: ubuntu-latest
     environment: nexus
@@ -95,16 +145,25 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: mod
+      - name: The mod's API id (the page URL's number is only unique within the game)
+        id: mod
+        env:
+          NEXUSMODS_API_KEY: ${{ secrets.NEXUSMODS_API_KEY }}
+          GAME_SCOPED_ID: ${{ vars.NEXUS_MOD_ID }}
+        run: |
+          id="$(curl -fsS -H "apikey: $NEXUSMODS_API_KEY" \
+            "https://api.nexusmods.com/v3/games/dragonage/mods/$GAME_SCOPED_ID" | jq -r '.data.id // .id')"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
       - uses: Nexus-Mods/upload-action@98532f7670c27cbecc78fae03fa3e278147827e2 # v1.0.0-beta.11
         with:
           api_key: ${{ secrets.NEXUSMODS_API_KEY }}
-          mod_id: ${{ vars.NEXUS_MOD_ID }}
+          mod_id: ${{ steps.mod.outputs.id }}
           file_id: ${{ vars.NEXUS_FILE_ID }}
           filename: ${{ needs.package.outputs.zip }}
-          version: ${{ needs.package.outputs.version }}
+          version: ${{ needs.version.outputs.version }}
           display_name: Dual-Weapon talents for Arcane Warriors
           category: main
           archive_existing_version: true
           update_mod_version: true
           allow_mod_manager_download: true
-          changelog: ${{ needs.github-release.outputs.notes }}
+          changelog: ${{ needs.github-release.outputs.changelog }}
