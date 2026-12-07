@@ -42,29 +42,10 @@ Resources), `aw_dualweapon_h` first.
 The built mod, `override/aw-dual-weapon/`, is committed: neither the tables nor the scripts
 can be built without the game, so the release workflow only packages what is there.
 
-## Releasing
-
-1. After changing `build_gda.py`: run it again (command above).
-2. After changing anything in `source/`: compile again in the toolset, `aw_dualweapon_h`
-   first, then every script that includes it, even if only the header changed. Move the new
-   `.ncs` files from `Documents\BioWare\Dragon Age\packages\core\override\toolsetexport\`
-   into `override/aw-dual-weapon/` and empty `toolsetexport`, so the game does not load the
-   scripts twice.
-3. Test in game, then commit sources and built files together.
-4. Tag with the notes as the message, and push the tag:
-
-       git tag -a v1.1 -m "What changed"
-       git push origin main v1.1
-
-The workflow (`.github/workflows/release.yml`) checks that the tables and a compiled script
-for every `source/*.nss` with a `main()` are there; it cannot tell whether a `.ncs` is older
-than its source, hence step 2. It zips the folder, creates the GitHub release, and uploads the
-zip to Nexus once set up: the mod page and a first file uploaded by hand, then in the
-repository settings an environment `nexus` with the secret `NEXUSMODS_API_KEY`, and the
-variables `NEXUS_MOD_ID` and `NEXUS_FILE_ID`.
-
 ## Compatibility
 
+- Needs no other mod. Tested with Dain's Fixes, whose ability IDs (310010–310031) and
+  equip-event redirect it stays clear of; not yet tested without it.
 - Uses IDs 316000–316003; no other ability table in the author's setup uses 316000–316999.
 - Character Respecialization (weriK) does not know the copies: without a patch it leaves
   them learned and gives no points back for them. The area check above takes them away again
