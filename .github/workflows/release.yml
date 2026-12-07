@@ -1,0 +1,110 @@
+# Started by pushing a tag (git tag -a v1.0 -m "<notes>"; git push origin v1.0): zips the
+# committed mod folder, creates a GitHub release with the tag message as notes, and uploads
+# the zip to Nexus as a new version of the mod's file.
+#
+# Nothing is built here: the tables need the game's files and the scripts BioWare's toolset,
+# neither of which a runner has. They are built locally and committed (README, "Releasing").
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  MOD: override/aw-dual-weapon
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      zip: ${{ steps.version.outputs.zip }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Version and zip name from the tag
+        id: version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "zip=aw-dual-weapon-$version.zip" >> "$GITHUB_OUTPUT"
+      - name: Check the mod folder is complete
+        run: |
+          missing=0
+          for file in ABI_base_awdual.gda prcscr_awdual.gda; do
+            [ -f "$MOD/$file" ] || { echo "::error::$MOD/$file is missing"; missing=1; }
+          done
+          # every script with a main() must be there compiled; headers have none
+          for source in source/*.nss; do
+            grep -q 'void main' "$source" || continue
+            compiled="$MOD/$(basename "${source%.nss}").ncs"
+            [ -f "$compiled" ] || { echo "::error::$compiled is missing"; missing=1; }
+          done
+          exit "$missing"
+      - name: Zip
+        env:
+          ZIP: ${{ steps.version.outputs.zip }}
+        run: zip -j -X "$ZIP" "$MOD"/*
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mod
+          path: ${{ steps.version.outputs.zip }}
+
+  github-release:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the GitHub release
+    outputs:
+      notes: ${{ steps.notes.outputs.notes }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: mod
+      - name: Notes from the tag message
+        id: notes
+        run: |
+          # the checkout leaves the tag lightweight: fetch the annotated one
+          git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+          git tag -l --format='%(contents)' "$GITHUB_REF_NAME" > notes.md
+          {
+            echo "notes<<NOTES_END"
+            cat notes.md
+            echo "NOTES_END"
+          } >> "$GITHUB_OUTPUT"
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ZIP: ${{ needs.package.outputs.zip }}
+          VERSION: ${{ needs.package.outputs.version }}
+        run: gh release create "$GITHUB_REF_NAME" --title "$VERSION" --notes-file notes.md --verify-tag "$ZIP"
+
+  nexus:
+    needs: [package, github-release]
+    if: vars.NEXUS_FILE_ID != '' # skipped until the Nexus page and its first file exist
+    runs-on: ubuntu-latest
+    environment: nexus
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: mod
+      - uses: Nexus-Mods/upload-action@98532f7670c27cbecc78fae03fa3e278147827e2 # v1.0.0-beta.11
+        with:
+          api_key: ${{ secrets.NEXUSMODS_API_KEY }}
+          mod_id: ${{ vars.NEXUS_MOD_ID }}
+          file_id: ${{ vars.NEXUS_FILE_ID }}
+          filename: ${{ needs.package.outputs.zip }}
+          version: ${{ needs.package.outputs.version }}
+          display_name: Dual-Weapon talents for Arcane Warriors
+          category: main
+          archive_existing_version: true
+          update_mod_version: true
+          allow_mod_manager_download: true
+          changelog: ${{ needs.github-release.outputs.notes }}
