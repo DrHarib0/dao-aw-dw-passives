@@ -1,0 +1,7 @@
+# Built from the game's own files by build_gda.py, and compiled by the toolset: shipped in
+# releases, not kept in the repository
+override/**/*.gda
+*.ncs
+dist/
+*.zip
+__pycache__/
