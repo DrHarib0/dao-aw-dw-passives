@@ -7,6 +7,8 @@ An Arcane Warrior with two weapons misses often and its off hand gets almost no 
 damage; the warrior and rogue talents that fix this are out of a mage's reach. This mod adds
 copies of them to the "Class: Arcane Warrior" tab.
 
+![The four Dual-Weapon talents in the Arcane Warrior tree, with the Mastery tooltip](img/talents.png)
+
 ## What it changes
 
 | ID | Copy of | Requires | Level | Dexterity |
