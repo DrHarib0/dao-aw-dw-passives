@@ -7,7 +7,7 @@
 #
 # Nothing is built here: the tables need the game's files and the scripts BioWare's toolset,
 # neither of which a runner has. Before releasing, locally:
-#   1. build_gda.py changed: run it again (README, "Building").
+#   1. scripts/build_gda.py changed: run it again (README, "Building").
 #   2. source/ changed: recompile in the toolset, aw_dualweapon_h first, then every script
 #      that includes it. Move the .ncs from Documents\BioWare\Dragon Age\packages\core\
 #      override\toolsetexport\ into override/aw-dual-weapon/ and empty toolsetexport. The

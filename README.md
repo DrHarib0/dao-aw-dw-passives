@@ -32,11 +32,11 @@ copies of them to the "Class: Arcane Warrior" tab.
 
 ## Building
 
-`build_gda.py` builds the two tables from the game's files, with nothing but Python 3
+`scripts/build_gda.py` builds the two tables from the game's files, with nothing but Python 3
 (tested with 3.14); `daofiles.py` reads the game's archives and tables, copied from
 [dao-modman](https://github.com/DrHarib0/dao-modman):
 
-    python build_gda.py "<game folder>" override/aw-dual-weapon
+    python scripts/build_gda.py "<game folder>" override/aw-dual-weapon
 
 The scripts in `source/` are compiled with the Dragon Age toolset (module Core Game
 Resources), `aw_dualweapon_h` first.
