@@ -1,37 +1,27 @@
-[size=5][b]Dual-Weapon talents for Arcane Warriors[/b][/size]
+[size=6]Dual-Weapon talents for Arcane Warriors[/size]
 
-An Arcane Warrior with two weapons misses often, and its off hand gets almost none of its attribute damage. The warrior and rogue talents that fix this are out of a mage's reach. This mod puts copies of all four Dual-Weapon talents into the [b]Class: Arcane Warrior[/b] tab, bought with spell points.
+A small Dragon Age: Origins mod: Arcane Warriors can learn the four Dual-Weapon talents (Training, Finesse, Expert, Mastery) in their own talent tree, with spell points.
 
-[img]https://raw.githubusercontent.com/DrHarib0/dao-aw-dw-passives/main/img/talents.png[/img]
+An Arcane Warrior with two weapons misses often, and its off hand gets almost no attribute damage. The warrior and rogue talents that fix this are out of a mage's reach. This mod adds copies of them to the Arcane Warrior class tree.
 
-[size=4][b]The talents[/b][/size]
+[heading]What it changes[/heading]
 
-[list]
-[*][b]Dual-Weapon Training[/b]: requires Arcane Warrior, Dexterity 12
-[*][b]Dual-Weapon Finesse[/b]: requires Training, Dexterity 16
-[*][b]Dual-Weapon Expert[/b]: requires Finesse, level 9, Dexterity 20 (instead of 26)
-[*][b]Dual-Weapon Mastery[/b]: requires Expert, level 12, Dexterity 24 (instead of 36)
-[/list]
+Adds copies of the four Dual-Weapon passives to the Arcane Warrior tree. The game checks for the original talents, and I did not want to change those, so a script silently adds the originals once you move to a new area. Mods that work on those talents should therefore work as expected.
 
-They work like the originals. The game checks Training, Expert and Mastery by their original talents, so whoever learns a copy also gets the original, hidden, on the next area change. To get it at once, open the developer console and type [b]runscript aw_dualweapon[/b]. The bonuses count once, not twice.
+The new talent IDs:
 
-[size=4][b]Respecs[/b][/size]
+[table]
+[tr][th]ID[/th][th]Copy of[/th][th]Requires[/th][th]Level[/th][th]Dexterity[/th][/tr]
+[tr][td]316000[/td][td]Dual-Weapon Training (6)[/td][td]Arcane Warrior[/td][td]–[/td][td]12[/td][/tr]
+[tr][td]316001[/td][td]Dual-Weapon Finesse (8)[/td][td]316000[/td][td]–[/td][td]16[/td][/tr]
+[tr][td]316002[/td][td]Dual-Weapon Expert (5)[/td][td]316001[/td][td]9[/td][td]20 (instead of 26)[/td][/tr]
+[tr][td]316003[/td][td]Dual-Weapon Mastery (3036)[/td][td]316002[/td][td]12[/td][td]24 (instead of 36)[/td][/tr]
+[/table]
 
-A mage who is no longer an Arcane Warrior, for example after a respec mod reset the specialization, loses the copies on the next area change and gets their talent points back. The hidden originals go with them.
+[heading]Installation[/heading]
 
-[size=4][b]Installation[/b][/size]
+Extract to your [b]packages/core/override[/b] folder.
 
-Extract the zip into [b]Documents\BioWare\Dragon Age\packages\core\override\[/b] (a subfolder of its own is fine), or install it with a mod manager. To uninstall, delete the four files again.
+[heading]Source[/heading]
 
-[size=4][b]Compatibility[/b][/size]
-
-[list]
-[*]Needs no other mod.
-[*]Tested with Dain's Fixes; it stays clear of its ability IDs and its equip-event changes. Not yet tested without it.
-[*]Uses ability IDs 316000 to 316003.
-[*]Character Respecialization does not know the copies: it leaves them learned and gives no points back for them. The respec check above takes care of that if the character does not pick Arcane Warrior again.
-[/list]
-
-[size=4][b]Source[/b][/size]
-
-Scripts, build and issue tracker: [url=https://github.com/DrHarib0/dao-aw-dw-passives]github.com/DrHarib0/dao-aw-dw-passives[/url]
+On GitHub: [url=https://github.com/DrHarib0/dao-aw-dw-passives]dao-aw-dw-passives[/url]
