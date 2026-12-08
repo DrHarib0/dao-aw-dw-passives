@@ -1,25 +1,23 @@
 # The Nexus mod page's summary and description, from nexus/summary.txt and
-# nexus/description.bbcode (BBCode, as the page editor stores it). Runs when they change on
-# main, or by hand. The key and the mod id come from the environment "nexus" (release.yml).
+# nexus/description.bbcode (BBCode, as the page editor stores it). Runs as the last step of
+# every release (release.yml), or by hand for a fix between releases. The key and the mod id
+# come from the environment "nexus".
 name: Nexus page
 
 on:
-  push:
-    branches: [main]
-    paths: ["nexus/**"]
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: nexus-page
-  cancel-in-progress: true
-
 jobs:
   update:
     runs-on: ubuntu-latest
     environment: nexus
+    concurrency:
+      group: nexus-page
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v7
       - name: Send summary and description

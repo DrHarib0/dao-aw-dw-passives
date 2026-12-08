@@ -3,7 +3,8 @@
 # commits, the committed mod folder zipped, then the tag on that commit and a GitHub release
 # with the changes since the last one as notes (scripts/changelog.py), then the zip on Nexus
 # as a new version of the mod's file, with the same changes as its changelog (one entry per
-# change: Nexus makes each line an entry).
+# change: Nexus makes each line an entry), and last the mod page's text from nexus/
+# (nexus-page.yml).
 #
 # Nothing is built here: the tables need the game's files and the scripts BioWare's toolset,
 # neither of which a runner has. Before releasing, locally:
@@ -12,13 +13,14 @@
 #      that includes it. Move the .ncs from Documents\BioWare\Dragon Age\packages\core\
 #      override\toolsetexport\ into override/aw-dual-weapon/ and empty toolsetexport. The
 #      check below cannot tell a stale .ncs from a fresh one.
-#   3. Test in game, commit sources and built files together.
+#   3. Test in game. Bring README.md and nexus/description.bbcode up to date together (the
+#      repository's skill .claude/skills/sync-docs lists what goes where). Commit sources,
+#      built files and docs.
 #
 # Nexus: the mod page and its first file were created by hand. The repository's environment
 # "nexus" holds the secret NEXUSMODS_API_KEY and the variables NEXUS_MOD_ID (the number in
 # the mod page's URL) and NEXUS_FILE_ID (Files tab, "Advanced"). Environment variables are
-# only visible inside the job's steps, not in a job-level `if:`. The page text comes from
-# nexus/ (nexus-page.yml).
+# only visible inside the job's steps, not in a job-level `if:`.
 name: Release
 
 on:
@@ -168,3 +170,8 @@ jobs:
           update_mod_version: true
           allow_mod_manager_download: true
           changelog: ${{ needs.github-release.outputs.changelog }}
+
+  nexus-page:
+    needs: nexus
+    uses: ./.github/workflows/nexus-page.yml
+    secrets: inherit
