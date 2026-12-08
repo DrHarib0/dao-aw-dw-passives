@@ -6,7 +6,7 @@ the git command line only.
 
     python scripts/changelog.py next-version          the version after the last tag
     python scripts/changelog.py notes v1.1.0          changes since the last tag, as v1.1.0
-    python scripts/changelog.py notes v1.1.0 --plain  the same without Markdown (Nexus)
+    python scripts/changelog.py notes v1.1.0 --nexus  the same as Nexus changelog entries
     python scripts/changelog.py                       the whole changelog
 """
 
@@ -99,29 +99,35 @@ def next_version() -> str:
     return f"{major}.{minor}.{patch + 1}"
 
 
-def section(version: str | None, date: str, changes: list[Commit], plain: bool) -> str:
-    """One version's changes; version None: the unreleased ones."""
-    if version is None:
-        heading = "Unreleased" if plain else "## Unreleased"
-    else:
-        heading = f"{version} - {date}" if plain else f"## [{version}] - {date}"
-    lines = [heading]
+def section(version: str | None, date: str, changes: list[Commit]) -> str:
+    """One version's changes in Markdown; version None: the unreleased ones."""
+    lines = ["## Unreleased" if version is None else f"## [{version}] - {date}"]
     for _pattern, group in GROUPS:
         entries = [c for c in changes if c.group == group]
         if not entries:
             continue
-        lines += ["", f"{group}:" if plain else f"### {group}", ""]
+        lines += ["", f"### {group}", ""]
         for c in entries:
-            message = c.message[:1].upper() + c.message[1:]
-            if plain:
-                scope = f"({c.scope}) " if c.scope else ""
-                breaking = "breaking: " if c.breaking else ""
-                lines.append(f"- {scope}{breaking}{message}")
-            else:
-                scope = f"*({c.scope})* " if c.scope else ""
-                breaking = "**breaking:** " if c.breaking else ""
-                lines.append(f"- {scope}{breaking}{message} ([{c.id[:7]}]({REPO_URL}/commit/{c.id}))")
+            scope = f"*({c.scope})* " if c.scope else ""
+            breaking = "**breaking:** " if c.breaking else ""
+            lines.append(f"- {scope}{breaking}{_message(c)} ([{c.id[:7]}]({REPO_URL}/commit/{c.id}))")
     return "\n".join(lines) + "\n"
+
+
+def nexus_entries(changes: list[Commit]) -> str:
+    """One version's changes for Nexus, which makes each line an entry under the version:
+    no headings, no Markdown, the group in front of each change."""
+    lines = []
+    for _pattern, group in GROUPS:
+        for c in (c for c in changes if c.group == group):
+            scope = f"({c.scope}) " if c.scope else ""
+            breaking = "breaking: " if c.breaking else ""
+            lines.append(f"{group}: {scope}{breaking}{_message(c)}")
+    return "\n".join(lines) + "\n" if lines else ""
+
+
+def _message(commit: Commit) -> str:
+    return commit.message[:1].upper() + commit.message[1:]
 
 
 def tag_date(tag: str) -> str:
@@ -134,11 +140,11 @@ def full() -> str:
     parts = []
     unreleased = commits(released[-1] if released else None)
     if unreleased:
-        parts.append(section(None, "", unreleased, plain=False))
+        parts.append(section(None, "", unreleased))
     for index in range(len(released) - 1, -1, -1):
         since = released[index - 1] if index else None
         version = released[index][1:]
-        parts.append(section(version, tag_date(released[index]), commits(since, released[index]), plain=False))
+        parts.append(section(version, tag_date(released[index]), commits(since, released[index])))
     return "# Changelog\n\n" + "\n".join(parts)
 
 
@@ -151,7 +157,10 @@ def main(argv: list[str]) -> None:
         released = tags()
         today = datetime.date.today().isoformat()
         changes = commits(released[-1] if released else None)
-        print(section(argv[1].removeprefix("v"), today, changes, plain="--plain" in argv), end="")
+        if "--nexus" in argv:
+            print(nexus_entries(changes), end="")
+        else:
+            print(section(argv[1].removeprefix("v"), today, changes), end="")
     else:
         sys.exit(__doc__)
 

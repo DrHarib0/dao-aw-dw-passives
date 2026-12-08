@@ -2,7 +2,8 @@
 # `-f version=1.0.0` for a version of your own): the next version from the conventional
 # commits, the committed mod folder zipped, then the tag on that commit and a GitHub release
 # with the changes since the last one as notes (scripts/changelog.py), then the zip on Nexus
-# as a new version of the mod's file, with the same notes as its changelog.
+# as a new version of the mod's file, with the same changes as its changelog (one entry per
+# change: Nexus makes each line an entry).
 #
 # Nothing is built here: the tables need the game's files and the scripts BioWare's toolset,
 # neither of which a runner has. Before releasing, locally:
@@ -122,7 +123,7 @@ jobs:
           python3 scripts/changelog.py notes "$TAG" > notes.md
           {
             echo "changelog<<CHANGELOG_END"
-            python3 scripts/changelog.py notes "$TAG" --plain
+            python3 scripts/changelog.py notes "$TAG" --nexus
             echo "CHANGELOG_END"
           } >> "$GITHUB_OUTPUT"
       - name: Tag the commit and create the GitHub release, with the zip
