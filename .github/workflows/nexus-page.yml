@@ -1,6 +1,6 @@
 # The Nexus mod page's summary and description, from nexus/summary.txt and
 # nexus/description.bbcode (BBCode, as the page editor stores it). Runs when they change on
-# main, or by hand; skipped until NEXUS_MOD_ID is set (release.yml lists the Nexus setup).
+# main, or by hand. The key and the mod id come from the environment "nexus" (release.yml).
 name: Nexus page
 
 on:
@@ -18,7 +18,6 @@ concurrency:
 
 jobs:
   update:
-    if: vars.NEXUS_MOD_ID != ''
     runs-on: ubuntu-latest
     environment: nexus
     steps:

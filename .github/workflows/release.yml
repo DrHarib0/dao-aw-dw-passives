@@ -13,9 +13,10 @@
 #      check below cannot tell a stale .ncs from a fresh one.
 #   3. Test in game, commit sources and built files together.
 #
-# Nexus: create the mod page and upload its first file by hand; then in the repository
-# settings, an environment "nexus" with the secret NEXUSMODS_API_KEY, and the variables
-# NEXUS_MOD_ID (the number in the mod page's URL) and NEXUS_FILE_ID. The page text comes from
+# Nexus: the mod page and its first file were created by hand. The repository's environment
+# "nexus" holds the secret NEXUSMODS_API_KEY and the variables NEXUS_MOD_ID (the number in
+# the mod page's URL) and NEXUS_FILE_ID (Files tab, "Advanced"). Environment variables are
+# only visible inside the job's steps, not in a job-level `if:`. The page text comes from
 # nexus/ (nexus-page.yml).
 name: Release
 
@@ -138,7 +139,6 @@ jobs:
 
   nexus:
     needs: [version, package, github-release]
-    if: vars.NEXUS_FILE_ID != '' # skipped until the Nexus page and its first file exist
     runs-on: ubuntu-latest
     environment: nexus
     steps:
