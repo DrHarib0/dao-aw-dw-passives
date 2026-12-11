@@ -5,6 +5,7 @@ Small mods for Dragon Age: Origins, one folder each:
 | Folder | Mod |
 |---|---|
 | [aw-dw-passives](aw-dw-passives/) | Dual-Weapon talents for Arcane Warriors: Arcane Warriors can learn the four Dual-Weapon talents in their own talent tree, with spell points. |
+| [griffons-bite](griffons-bite/) | Griffons Bite: a copy of the battleaxe Griffon's Beak for rogues, without attribute requirements. Bodahn sells it. |
 
 Each folder has its own README (what the mod changes, building, compatibility), its Nexus page
 text in `nexus/`, its build script in `scripts/`, its toolset scripts in `source/` and the

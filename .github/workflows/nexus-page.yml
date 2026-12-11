@@ -18,6 +18,7 @@ on:
         type: choice
         options:
           - aw-dw-passives
+          - griffons-bite
 
 permissions:
   contents: read

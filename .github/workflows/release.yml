@@ -1,5 +1,5 @@
 # Releases one of the repository's mods, the folder chosen as `mod`. Started by hand
-# (Actions → Release → Run workflow, or `gh workflow run release.yml -f mod=aw-dw-passives`,
+# (Actions → Release → Run workflow, or `gh workflow run release.yml -f mod=griffons-bite`,
 # with `-f version=1.0.0` for a version of your own): the next version from the conventional
 # commits that touch the mod's folder, the committed mod folder zipped, then the tag
 # "<mod>/v<version>" on that commit and a GitHub release with the changes since the last one
@@ -36,6 +36,7 @@ on:
         type: choice
         options:
           - aw-dw-passives
+          - griffons-bite
       version:
         description: "Version to release, e.g. 1.0.0 (empty: derived from the commits)"
         required: false

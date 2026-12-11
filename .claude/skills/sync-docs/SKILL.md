@@ -5,7 +5,7 @@ description: Keep each mod's README.md and its Nexus mod page text (<mod>/nexus/
 
 # Keep each mod's README.md and its Nexus page in step
 
-The repository holds several mods, one folder each (so far `aw-dw-passives/`).
+The repository holds several mods, one folder each (`aw-dw-passives/`, `griffons-bite/`).
 Every release of a mod sends `<mod>/nexus/summary.txt` and `<mod>/nexus/description.bbcode`
 to that mod's Nexus page (`nexus-page.yml`, called last by `release.yml`). Whatever they say
 at that commit is what players read, so they must already match the mod when the release
@@ -33,6 +33,21 @@ Paths are inside `aw-dw-passives/`.
 | Compatibility (no other mod needed, Dain's Fixes, IDs 316000–316003, Character Respecialization) | "Compatibility" | add it when it matters to players | – |
 | Building, committed build output | "Building" | – (GitHub link only) | – |
 
+## What goes where: griffons-bite
+
+Paths are inside `griffons-bite/`.
+
+| Fact | README.md | nexus/description.bbcode | nexus/summary.txt |
+|---|---|---|---|
+| One-line pitch | first paragraph | first paragraph | the whole file |
+| Inspiration: credit to A Kis Herceg, links to the build video and his channel | second paragraph | second paragraph | – |
+| Requirement, properties, set, compared with Griffon's Beak | "What it changes" table | "What it changes" table | no attribute requirements, properties briefly |
+| Bodahn sells it, not added twice (`griffons_bite_store`) | "What it changes" | "What it changes" | Bodahn |
+| Stays a battleaxe (property 10000, not a new base item): Lethality works | "What it changes" | "What it changes" | – |
+| PRCSCR row 316100, string IDs 316100000–316100001 | "What it changes", "Compatibility" | – | – |
+| Installation | – | "Installation" | – |
+| Building, committed build output | "Building" | – (GitHub link only) | – |
+
 When a fact changes, change it in every column that has it, in the same commit. If one
 side is deliberately left out (e.g. a build detail), say so in the commit message body.
 
@@ -43,6 +58,10 @@ side is deliberately left out (e.g. a build detail), say so in the commit messag
   source of truth.
 - **Names agree (aw-dw-passives):** talent names (Training, Finesse, Expert, Mastery) and the
   script name (`aw_dualweapon`) match `aw-dw-passives/source/`.
+- **Numbers agree (griffons-bite):** properties and their values, the PRCSCR ID, the
+  string IDs, the name and the store tag match `griffons-bite/scripts/build.py`
+  (`PROPERTIES`, `PRCSCR_ID`, `STRINGS`, `PRCSCR_ROW`) and
+  `griffons-bite/source/griffons_bite_store.nss`.
 - **Summary:** `<mod>/nexus/summary.txt` is one line. Nexus collapses line breaks and runs of
   spaces, and it must not be blank.
 
@@ -61,5 +80,5 @@ the page editor does. So:
 - No `<br />` or other HTML in the file: Nexus adds the `<br />` itself.
 
 After a release, the API's `GET /v3/games/dragonage/mods/<id>` (no key needed; 7137 is
-aw-dw-passives; another mod's id is NEXUS_MOD_ID in its environment) returns the
+aw-dw-passives, the id of griffons-bite is NEXUS_MOD_ID in its environment) returns the
 stored description, which shows what Nexus made of it.
