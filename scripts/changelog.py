@@ -4,10 +4,15 @@ Does what git-cliff does for dao-modman (same groups, links and version rules), 
 git-cliff cannot read SHA-256 repositories yet (orhun/git-cliff#1025). Standard library and
 the git command line only.
 
-    python scripts/changelog.py next-version          the version after the last tag
-    python scripts/changelog.py notes v1.1.0          changes since the last tag, as v1.1.0
-    python scripts/changelog.py notes v1.1.0 --nexus  the same as Nexus changelog entries
-    python scripts/changelog.py                       the whole changelog
+The repository holds several mods, one folder each. Every command is about one of them,
+--mod <folder>: its release tags are "<folder>/v1.2.3", and its changes are the commits that
+touch its folder. The tags of the time when aw-dw-passives was alone in the repository,
+"v0.2.3", count as its own.
+
+    python scripts/changelog.py --mod <folder> next-version          the version after the last tag
+    python scripts/changelog.py --mod <folder> notes 1.1.0           changes since the last tag, as 1.1.0
+    python scripts/changelog.py --mod <folder> notes 1.1.0 --nexus   the same as Nexus changelog entries
+    python scripts/changelog.py --mod <folder>                       the whole changelog
 """
 
 from __future__ import annotations
@@ -36,7 +41,8 @@ GROUPS = [
 ]
 
 _SUBJECT = re.compile(r"^(?P<type>\w+)(?:\((?P<scope>[^)]*)\))?(?P<bang>!)?: (?P<message>.+)$")
-_TAG = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
+_VERSION = re.compile(r"v(\d+)\.(\d+)\.(\d+)")
+LEGACY_MOD = "aw-dw-passives"  # the mod whose tags have no folder in front: v0.2.3
 
 
 @dataclass
@@ -56,22 +62,44 @@ def git(*args: str) -> str:
     return subprocess.run(["git", *args], check=True, capture_output=True, text=True).stdout
 
 
-def tags() -> list[str]:
-    """Release tags, oldest first."""
-    return [t for t in git("tag", "--list", "v*", "--sort=v:refname").split() if _TAG.match(t)]
+def tag_version(tag: str) -> tuple[int, int, int]:
+    match = _VERSION.fullmatch(tag.rsplit("/", 1)[-1])
+    if not match:
+        raise ValueError(f"not a release tag: {tag}")
+    major, minor, patch = (int(n) for n in match.groups())
+    return major, minor, patch
 
 
-def commits(since: str | None, until: str = "HEAD") -> list[Commit]:
-    """Conventional commits in since..until, oldest first; others are left out."""
+def tags(mod: str) -> list[str]:
+    """The mod's release tags, oldest first."""
+    found = git("tag", "--list", f"{mod}/v*").split()
+    if mod == LEGACY_MOD:
+        found += git("tag", "--list", "v*").split()
+    found = [t for t in found if _VERSION.fullmatch(t.rsplit("/", 1)[-1])]
+    return sorted(found, key=tag_version)
+
+
+def commits(mod: str, since: str | None, until: str = "HEAD") -> list[Commit]:
+    """Conventional commits in since..until that touch the mod's folder, oldest first;
+    others are left out. The legacy mod also owns every commit from before its folder
+    existed, when it had the repository to itself."""
     span = f"{since}..{until}" if since else until
-    out = git("log", "--reverse", "--format=%H%x1f%s%x1f%b%x1e", span)
+    log = ["log", "--reverse", "--format=%H%x1f%s%x1f%b%x1e", span]
+    if mod == LEGACY_MOD:
+        out = git(*log)
+        mine = set(git("log", "--format=%H", span, "--", mod).split())
+        before = _commits_before_folder(mod)
+        keep = lambda sha: sha in mine or before is None or sha in before  # noqa: E731
+    else:
+        out = git(*log, "--", mod)
+        keep = lambda sha: True  # noqa: E731
     found = []
     for record in out.split("\x1e"):
         if not record.strip():
             continue
         sha, subject, body = record.strip("\n").split("\x1f")
         match = _SUBJECT.match(subject)
-        if not match:
+        if not match or not keep(sha):
             continue
         found.append(
             Commit(
@@ -85,13 +113,22 @@ def commits(since: str | None, until: str = "HEAD") -> list[Commit]:
     return found
 
 
-def next_version() -> str:
+def _commits_before_folder(mod: str) -> set[str] | None:
+    """The commits before the first one that touched the mod's folder; None: there is no
+    such commit yet, so every commit is before it."""
+    first = git("log", "--reverse", "--format=%H", "--", mod).split()
+    if not first:
+        return None
+    return set(git("rev-list", f"{first[0]}^").split())
+
+
+def next_version(mod: str) -> str:
     """feat: minor; a breaking change: major, but minor while on 0.x; anything else: patch."""
-    released = tags()
+    released = tags(mod)
     if not released:
         return FIRST_VERSION
-    major, minor, patch = (int(n) for n in _TAG.match(released[-1]).groups())  # type: ignore[union-attr]
-    changes = commits(released[-1])
+    major, minor, patch = tag_version(released[-1])
+    changes = commits(mod, released[-1])
     if any(c.breaking for c in changes) and major > 0:
         return f"{major + 1}.0.0"
     if any(c.breaking or c.type == "feat" for c in changes):
@@ -134,29 +171,33 @@ def tag_date(tag: str) -> str:
     return git("log", "-1", "--format=%cs", tag).strip()
 
 
-def full() -> str:
+def full(mod: str) -> str:
     """Every release, newest first, and the unreleased changes on top."""
-    released = tags()
+    released = tags(mod)
     parts = []
-    unreleased = commits(released[-1] if released else None)
+    unreleased = commits(mod, released[-1] if released else None)
     if unreleased:
         parts.append(section(None, "", unreleased))
     for index in range(len(released) - 1, -1, -1):
         since = released[index - 1] if index else None
-        version = released[index][1:]
-        parts.append(section(version, tag_date(released[index]), commits(since, released[index])))
+        version = "{}.{}.{}".format(*tag_version(released[index]))
+        changes = commits(mod, since, released[index])
+        parts.append(section(version, tag_date(released[index]), changes))
     return "# Changelog\n\n" + "\n".join(parts)
 
 
 def main(argv: list[str]) -> None:
+    if len(argv) < 2 or argv[0] != "--mod":
+        sys.exit(__doc__)
+    mod, argv = argv[1].strip("/"), argv[2:]
     if not argv:
-        print(full(), end="")
+        print(full(mod), end="")
     elif argv[0] == "next-version":
-        print(next_version())
+        print(next_version(mod))
     elif argv[0] == "notes" and len(argv) >= 2:
-        released = tags()
+        released = tags(mod)
         today = datetime.date.today().isoformat()
-        changes = commits(released[-1] if released else None)
+        changes = commits(mod, released[-1] if released else None)
         if "--nexus" in argv:
             print(nexus_entries(changes), end="")
         else:

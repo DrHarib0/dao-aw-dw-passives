@@ -1,2 +1,4 @@
 *.gda binary
 *.ncs binary
+*.uti binary
+*.tlk binary

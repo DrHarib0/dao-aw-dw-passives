@@ -1,21 +1,27 @@
 ---
 name: sync-docs
-description: Keep README.md and the Nexus mod page text (nexus/description.bbcode, nexus/summary.txt) in step. Use whenever a change touches what the mod does or needs (talents, IDs, requirements, scripts in source/, the tables, installation, compatibility), whenever either README.md or a file in nexus/ is edited, and before starting a release.
+description: Keep each mod's README.md and its Nexus mod page text (<mod>/nexus/description.bbcode, <mod>/nexus/summary.txt) in step, and the root README.md's list of mods. Use whenever a change touches what a mod does or needs (talents, items, IDs, requirements, scripts in source/, the built files, installation, compatibility), whenever a README.md or a file in a nexus/ folder is edited, when a mod is added, and before starting a release.
 ---
 
-# Keep README.md and the Nexus page in step
+# Keep each mod's README.md and its Nexus page in step
 
-Every release sends `nexus/summary.txt` and `nexus/description.bbcode` to the Nexus mod
-page (`nexus-page.yml`, called last by `release.yml`). Whatever they say at that commit is
-what players read, so they must already match the mod when the release starts.
+The repository holds several mods, one folder each (so far `aw-dw-passives/`).
+Every release of a mod sends `<mod>/nexus/summary.txt` and `<mod>/nexus/description.bbcode`
+to that mod's Nexus page (`nexus-page.yml`, called last by `release.yml`). Whatever they say
+at that commit is what players read, so they must already match the mod when the release
+starts.
 
-The two documents have different readers:
-- **README.md:** GitHub visitors and whoever builds the mod. It covers how the mod works,
-  building and compatibility.
-- **nexus/description.bbcode:** players. It covers what the mod does, the talents,
-  installation, compatibility and a link to GitHub. It has no build steps.
+The documents have different readers:
+- **<mod>/README.md:** GitHub visitors and whoever builds the mod. It covers how the mod
+  works, building and compatibility.
+- **<mod>/nexus/description.bbcode:** players. It covers what the mod does, installation,
+  compatibility and a link to the mod's folder on GitHub. It has no build steps.
+- **README.md at the root:** lists the mods with a one-line pitch each, and the shared
+  tooling. When a mod is added, or its pitch changes, update its row.
 
-## What goes where
+## What goes where: aw-dw-passives
+
+Paths are inside `aw-dw-passives/`.
 
 | Fact | README.md | nexus/description.bbcode | nexus/summary.txt |
 |---|---|---|---|
@@ -32,11 +38,12 @@ side is deliberately left out (e.g. a build detail), say so in the commit messag
 
 ## Checks before committing
 
-- **Numbers agree:** IDs, levels and Dexterity values in both tables match each other and
-  `CHANGES` in `scripts/build_gda.py`. The script is the source of truth.
-- **Names agree:** talent names (Training, Finesse, Expert, Mastery) and the script name
-  (`aw_dualweapon`) match `source/`.
-- **Summary:** `nexus/summary.txt` is one line. Nexus collapses line breaks and runs of
+- **Numbers agree (aw-dw-passives):** IDs, levels and Dexterity values in both tables match
+  each other and `CHANGES` in `aw-dw-passives/scripts/build_gda.py`. The script is the
+  source of truth.
+- **Names agree (aw-dw-passives):** talent names (Training, Finesse, Expert, Mastery) and the
+  script name (`aw_dualweapon`) match `aw-dw-passives/source/`.
+- **Summary:** `<mod>/nexus/summary.txt` is one line. Nexus collapses line breaks and runs of
   spaces, and it must not be blank.
 
 ## BBCode rules for nexus/description.bbcode
@@ -53,5 +60,6 @@ the page editor does. So:
 - Every opening tag needs its closing tag. Check the counts after editing.
 - No `<br />` or other HTML in the file: Nexus adds the `<br />` itself.
 
-After a release, the API's `GET /v3/games/dragonage/mods/7137` (no key needed) returns the
+After a release, the API's `GET /v3/games/dragonage/mods/<id>` (no key needed; 7137 is
+aw-dw-passives; another mod's id is NEXUS_MOD_ID in its environment) returns the
 stored description, which shows what Nexus made of it.

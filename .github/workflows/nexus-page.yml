@@ -1,12 +1,23 @@
-# The Nexus mod page's summary and description, from nexus/summary.txt and
-# nexus/description.bbcode (BBCode, as the page editor stores it). Runs as the last step of
-# every release (release.yml), or by hand for a fix between releases. The key and the mod id
-# come from the environment "nexus".
+# A mod's Nexus page summary and description, from <mod>/nexus/summary.txt and
+# <mod>/nexus/description.bbcode (BBCode, as the page editor stores it). Runs as the last step
+# of every release (release.yml), or by hand for a fix between releases. The key and the mod
+# id come from the mod's environment "nexus-<mod>".
 name: Nexus page
 
 on:
   workflow_call:
+    inputs:
+      mod:
+        required: true
+        type: string
   workflow_dispatch:
+    inputs:
+      mod:
+        description: "Mod whose page to update (its folder)"
+        required: true
+        type: choice
+        options:
+          - aw-dw-passives
 
 permissions:
   contents: read
@@ -14,9 +25,9 @@ permissions:
 jobs:
   update:
     runs-on: ubuntu-latest
-    environment: nexus
+    environment: nexus-${{ inputs.mod }}
     concurrency:
-      group: nexus-page
+      group: nexus-page-${{ inputs.mod }}
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v7
@@ -24,12 +35,14 @@ jobs:
         env:
           NEXUSMODS_API_KEY: ${{ secrets.NEXUSMODS_API_KEY }}
           GAME_SCOPED_ID: ${{ vars.NEXUS_MOD_ID }}
+          MOD: ${{ inputs.mod }}
         run: |
           api=https://api.nexusmods.com/v3
           # the page URL's number is only unique within the game; the API wants the mod's id
           id="$(curl -fsS -H "apikey: $NEXUSMODS_API_KEY" \
             "$api/games/dragonage/mods/$GAME_SCOPED_ID" | jq -r '.data.id // .id')"
-          jq -n --rawfile summary nexus/summary.txt --rawfile description nexus/description.bbcode \
+          jq -n --rawfile summary "$MOD/nexus/summary.txt" \
+            --rawfile description "$MOD/nexus/description.bbcode" \
             '{summary: ($summary | rtrimstr("\n")), description: $description}' > body.json
           curl -sS --fail-with-body -X PATCH "$api/mods/$id" \
             -H "apikey: $NEXUSMODS_API_KEY" -H "Content-Type: application/json" \

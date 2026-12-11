@@ -1,6 +1,6 @@
-# The built mod (override/aw-dual-weapon/: the tables from scripts/build_gda.py, the scripts
-# compiled by the toolset) is committed: neither can be built without the game. Only its zips
-# are not.
+# Each mod's built folder (<mod>/override/…: the tables and other files from its build
+# script, the scripts compiled by the toolset) is committed: none of it can be built without
+# the game. Only its zips are not.
 dist/
 *.zip
 __pycache__/

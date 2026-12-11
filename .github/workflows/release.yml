@@ -1,31 +1,41 @@
-# Started by hand (Actions → Release → Run workflow, or `gh workflow run release.yml`, with
-# `-f version=1.0.0` for a version of your own): the next version from the conventional
-# commits, the committed mod folder zipped, then the tag on that commit and a GitHub release
-# with the changes since the last one as notes (scripts/changelog.py), then the zip on Nexus
-# as a new version of the mod's file, with the same changes as its changelog (one entry per
-# change: Nexus makes each line an entry), and last the mod page's text from nexus/
-# (nexus-page.yml).
+# Releases one of the repository's mods, the folder chosen as `mod`. Started by hand
+# (Actions → Release → Run workflow, or `gh workflow run release.yml -f mod=aw-dw-passives`,
+# with `-f version=1.0.0` for a version of your own): the next version from the conventional
+# commits that touch the mod's folder, the committed mod folder zipped, then the tag
+# "<mod>/v<version>" on that commit and a GitHub release with the changes since the last one
+# as notes (scripts/changelog.py), then the zip on Nexus as a new version of the mod's file,
+# with the same changes as its changelog (one entry per change: Nexus makes each line an
+# entry), and last the mod page's text from <mod>/nexus/ (nexus-page.yml).
+#
+# What differs between the mods (built folder, zip name, Nexus file name, files the check
+# wants) is in <mod>/release.env.
 #
 # Nothing is built here: the tables need the game's files and the scripts BioWare's toolset,
 # neither of which a runner has. Before releasing, locally:
-#   1. scripts/build_gda.py changed: run it again (README, "Building").
-#   2. source/ changed: recompile in the toolset, aw_dualweapon_h first, then every script
-#      that includes it. Move the .ncs from Documents\BioWare\Dragon Age\packages\core\
-#      override\toolsetexport\ into override/aw-dual-weapon/ and empty toolsetexport. The
+#   1. <mod>/scripts/ changed: run the build script again (the mod's README, "Building").
+#   2. <mod>/source/ changed: recompile in the toolset, headers (*_h) first, then every script
+#      that includes them. Move the .ncs from Documents\BioWare\Dragon Age\packages\core\
+#      override\toolsetexport\ into the mod's override folder and empty toolsetexport. The
 #      check below cannot tell a stale .ncs from a fresh one.
-#   3. Test in game. Bring README.md and nexus/description.bbcode up to date together (the
-#      repository's skill .claude/skills/sync-docs lists what goes where). Commit sources,
-#      built files and docs.
+#   3. Test in game. Bring <mod>/README.md and <mod>/nexus/description.bbcode up to date
+#      together (the repository's skill .claude/skills/sync-docs lists what goes where).
+#      Commit sources, built files and docs.
 #
-# Nexus: the mod page and its first file were created by hand. The repository's environment
-# "nexus" holds the secret NEXUSMODS_API_KEY and the variables NEXUS_MOD_ID (the number in
-# the mod page's URL) and NEXUS_FILE_ID (Files tab, "Advanced"). Environment variables are
-# only visible inside the job's steps, not in a job-level `if:`.
+# Nexus: each mod's page and first file were created by hand. Each mod has its own
+# environment "nexus-<mod>", holding the secret NEXUSMODS_API_KEY and the variables
+# NEXUS_MOD_ID (the number in the mod page's URL) and NEXUS_FILE_ID (Files tab, "Advanced").
+# Environment variables are only visible inside the job's steps, not in a job-level `if:`.
 name: Release
 
 on:
   workflow_dispatch:
     inputs:
+      mod:
+        description: "Mod to release (its folder)"
+        required: true
+        type: choice
+        options:
+          - aw-dw-passives
       version:
         description: "Version to release, e.g. 1.0.0 (empty: derived from the commits)"
         required: false
@@ -35,11 +45,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: release
+  group: release-${{ inputs.mod }}
   cancel-in-progress: false
-
-env:
-  MOD: override/aw-dual-weapon
 
 jobs:
   version:
@@ -48,27 +55,38 @@ jobs:
     outputs:
       tag: ${{ steps.version.outputs.tag }}
       version: ${{ steps.version.outputs.version }}
+      mod_dir: ${{ steps.settings.outputs.MOD_DIR }}
+      zip_name: ${{ steps.settings.outputs.ZIP_NAME }}
+      display_name: ${{ steps.settings.outputs.DISPLAY_NAME }}
+      required_files: ${{ steps.settings.outputs.REQUIRED_FILES }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      - name: The mod's settings
+        id: settings
+        env:
+          MOD: ${{ inputs.mod }}
+        run: grep -E '^[A-Z_]+=' "$MOD/release.env" >> "$GITHUB_OUTPUT"
       - name: Determine the version
         id: version
         env:
+          MOD: ${{ inputs.mod }}
           REQUESTED: ${{ inputs.version }}
         run: |
           if [ -n "$REQUESTED" ]; then
-            tag="v${REQUESTED#v}"
+            version="${REQUESTED#v}"
           else
-            tag="v$(python3 scripts/changelog.py next-version)"
+            version="$(python3 scripts/changelog.py --mod "$MOD" next-version)"
           fi
+          tag="$MOD/v$version"
           if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
             echo "::error::$tag already exists"
             exit 1
           fi
           echo "Releasing $tag"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
   package:
     needs: version
@@ -78,13 +96,17 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Check the mod folder is complete
+        env:
+          MOD: ${{ needs.version.outputs.mod_dir }}
+          SOURCES: ${{ inputs.mod }}/source
+          REQUIRED: ${{ needs.version.outputs.required_files }}
         run: |
           missing=0
-          for file in ABI_base_awdual.gda prcscr_awdual.gda; do
+          for file in $REQUIRED; do
             [ -f "$MOD/$file" ] || { echo "::error::$MOD/$file is missing"; missing=1; }
           done
           # every script with a main() must be there compiled; headers have none
-          for source in source/*.nss; do
+          for source in "$SOURCES"/*.nss; do
             grep -q 'void main' "$source" || continue
             compiled="$MOD/$(basename "${source%.nss}").ncs"
             [ -f "$compiled" ] || { echo "::error::$compiled is missing"; missing=1; }
@@ -93,9 +115,11 @@ jobs:
       - name: Zip
         id: zip
         env:
+          MOD: ${{ needs.version.outputs.mod_dir }}
+          NAME: ${{ needs.version.outputs.zip_name }}
           VERSION: ${{ needs.version.outputs.version }}
         run: |
-          zip="aw-dual-weapon-$VERSION.zip"
+          zip="$NAME-$VERSION.zip"
           zip -j -X "$zip" "$MOD"/*
           echo "zip=$zip" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7
@@ -120,17 +144,20 @@ jobs:
       - name: Notes since the last release
         id: notes
         env:
-          TAG: ${{ needs.version.outputs.tag }}
+          MOD: ${{ inputs.mod }}
+          VERSION: ${{ needs.version.outputs.version }}
         run: |
-          python3 scripts/changelog.py notes "$TAG" > notes.md
+          python3 scripts/changelog.py --mod "$MOD" notes "$VERSION" > notes.md
           {
             echo "changelog<<CHANGELOG_END"
-            python3 scripts/changelog.py notes "$TAG" --nexus
+            python3 scripts/changelog.py --mod "$MOD" notes "$VERSION" --nexus
             echo "CHANGELOG_END"
           } >> "$GITHUB_OUTPUT"
       - name: Tag the commit and create the GitHub release, with the zip
         env:
           TAG: ${{ needs.version.outputs.tag }}
+          VERSION: ${{ needs.version.outputs.version }}
+          TITLE: ${{ needs.version.outputs.display_name }}
           ZIP: ${{ needs.package.outputs.zip }}
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -138,12 +165,12 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git tag -a "$TAG" -m "$TAG"
           git push origin "$TAG"
-          gh release create "$TAG" --title "${TAG#v}" --notes-file notes.md --verify-tag "$ZIP"
+          gh release create "$TAG" --title "$TITLE $VERSION" --notes-file notes.md --verify-tag "$ZIP"
 
   nexus:
     needs: [version, package, github-release]
     runs-on: ubuntu-latest
-    environment: nexus
+    environment: nexus-${{ inputs.mod }}
     steps:
       - uses: actions/download-artifact@v8
         with:
@@ -164,7 +191,7 @@ jobs:
           file_id: ${{ vars.NEXUS_FILE_ID }}
           filename: ${{ needs.package.outputs.zip }}
           version: ${{ needs.version.outputs.version }}
-          display_name: Dual-Weapon talents for Arcane Warriors
+          display_name: ${{ needs.version.outputs.display_name }}
           category: main
           archive_existing_version: true
           update_mod_version: true
@@ -174,4 +201,6 @@ jobs:
   nexus-page:
     needs: nexus
     uses: ./.github/workflows/nexus-page.yml
+    with:
+      mod: ${{ inputs.mod }}
     secrets: inherit
