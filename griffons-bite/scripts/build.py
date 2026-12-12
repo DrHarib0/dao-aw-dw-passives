@@ -47,9 +47,9 @@ ITEM_CHANGES: dict[str, object] = {
     "Tag": ITEM,
     "LocalizedName": LocString(-1, [(ENGLISH, NAME)]),  # -1: no talk table string
     "Description": LocString(-1, [(ENGLISH, DESCRIPTION)]),
-    # 10 times Griffon's Beak's 1333. The game scales Cost into the price: Griffon's Beak
-    # sells for 25,995 copper, so this should sell for about 26 gold
-    "Cost": 13330,
+    # 5 times Griffon's Beak's 1333. The game scales Cost into the price: at 13330, Bodahn
+    # asked 397,437 copper (39 gold 74 silver 37 copper), so this should be about 20 gold
+    "Cost": 6665,
 }
 
 # (itemprps.gda ID, power). Griffon's Beak has +damage vs. darkspawn (1511), kept here, and the
