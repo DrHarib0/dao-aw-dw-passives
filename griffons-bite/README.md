@@ -18,7 +18,7 @@ ideas that are a fun new way to play.
 | Requires | Strength | nothing (No attribute requirements) |
 | Properties | +4 damage vs. darkspawn; Grey Warden only | No attribute requirements; +6 attack; +15% melee critical chance; +4 Cunning; +4 damage vs. darkspawn |
 | Set | with Griffon's Helm (immune to flanking) | none |
-| Cost (`Cost` field) | 1333 | 6665: about 20 gold at Bodahn |
+| Cost (`Cost` field) | 1333 | 4556: 20 gold 10 copper at Bodahn |
 | Material, tier, model, icon | | as Griffon's Beak |
 
 - `griffons_bite.uti` is the item: a copy of `gen_im_wep_mel_bax_grf.uti` with every field.
