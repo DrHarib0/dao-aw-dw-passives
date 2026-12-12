@@ -259,7 +259,9 @@ def copy_gda_rows(source: bytes, changes_by_row: dict[int, dict[str | int, int |
             index = column_of[name if isinstance(name, int) else column_id(name)]
             _label, kind, _flags, offset = row_fields[index]
             if kind == _GDA_STRING:
-                text = str(new).encode("utf-16-le")
+                # the game's tables count a closing NUL, and the game relies on it: without
+                # it, it reads on into the next bytes (an AreaListName then matches no area)
+                text = (str(new) + "\0").encode("utf-16-le")
                 raw = struct.pack("<I", len(text) // 2) + text
                 struct.pack_into("<I", row, offset, add_string(raw))
             elif isinstance(new, float):
