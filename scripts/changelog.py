@@ -23,7 +23,7 @@ import subprocess
 import sys
 from dataclasses import dataclass
 
-REPO_URL = "https://github.com/DrHarib0/dao-aw-dw-passives"
+REPO_URL = "https://github.com/DrHarib0/dao-mods"
 FIRST_VERSION = "0.1.0"  # with no tag yet; a first 1.0.0 is given to the workflow by hand
 
 # (type pattern, group): in this order in the notes; types matching none are left out
