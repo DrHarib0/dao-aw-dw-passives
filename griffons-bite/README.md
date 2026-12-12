@@ -16,7 +16,7 @@ ideas that are a fun new way to play.
 |---|---|---|
 | Weapon | Battleaxe, two-handed | Battleaxe, two-handed |
 | Requires | Strength | nothing (No attribute requirements) |
-| Properties | extra damage vs. darkspawn; Grey Warden only | No attribute requirements; +2 Dexterity; +3% melee critical chance; +1 armor penetration |
+| Properties | +4 damage vs. darkspawn; Grey Warden only | No attribute requirements; +6 attack; +15% melee critical chance; +4 Cunning; +4 damage vs. darkspawn |
 | Set | with Griffon's Helm (immune to flanking) | none |
 | Material, tier, cost, model, icon | | as Griffon's Beak |
 

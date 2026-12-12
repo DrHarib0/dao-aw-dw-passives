@@ -53,13 +53,14 @@ ITEM_CHANGES: dict[str, object] = {
     "Description": LocString(DESCRIPTION_ID),
 }
 
-# (itemprps.gda ID, power), replacing +damage vs. darkspawn (1511) and the Grey Warden
-# restriction (6031)
+# (itemprps.gda ID, power). Griffon's Beak has +damage vs. darkspawn (1511), kept here, and the
+# Grey Warden restriction (6031), dropped
 PROPERTIES = [
     (10000, 0),  # No attribute requirements (power 0, as on Everd's weapons)
-    (1001, 2),  # Increase Dexterity: +2
-    (1203, 3),  # Increase Melee Crit Chance: +3%
-    (1504, 2),  # Increase Armor Penetration: +1 (0.5 per power)
+    (6099, 3),  # Increase Attack: +6 (2 per power)
+    (1203, 15),  # Increase Melee Crit Chance: +15%
+    (1004, 4),  # Increase Cunning: +4
+    (1511, 2),  # +4 damage vs. darkspawn (2 per power), as on Griffon's Beak
 ]
 
 # Griffon's Beak is one of set 1 with Griffon's Helm (immune to flanking); the copy is in none

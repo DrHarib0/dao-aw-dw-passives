@@ -14,7 +14,7 @@ Delete this file in the same commit that adds the compiled script.
 4. Test in game, with the mod installed:
    - Bodahn in camp has exactly one Griffon's Bite in stock, and none is added once you own it.
    - The tooltip shows: No attribute requirements, +6 attack, +15% melee critical chance,
-     +4 Cunning, Improves backstabs.
+     +4 Cunning, +4 damage vs. darkspawn.
    - A rogue with low Strength can equip it, and Lethality's Cunning damage applies.
 5. Commit the `.ncs`, delete this file in the same commit, and push, e.g.
    `build: compile the Bodahn store script for Griffon's Bite`.
