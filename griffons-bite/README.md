@@ -32,8 +32,10 @@ ideas that are a fun new way to play.
   loads a talk table only under the name of the game, a DLC or an AddIn, and ignores a loose
   one in override with a name of its own.
 - `prcscr_griffonsbite.gda` runs `griffons_bite_store` when the party camp loads. If neither
-  Bodahn's store nor the party has an item tagged `griffons_bite`, the script puts one into
-  the store. Sold back, it stays in the store; bought, it is not added again.
+  Bodahn's store nor anyone in the party pool (the hero with the shared backpack, and every
+  recruited companion, equipped items included) has an item tagged `griffons_bite`, the
+  script puts one into the store. Sold back, it stays in the store; bought, it is not added
+  again.
 
 ## Building
 
