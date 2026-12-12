@@ -3,7 +3,7 @@
 // -----------------------------------------------------------------------------
 /*
     Runs when the party camp loads (prcscr_griffonsbite.gda, AreaListName
-    cam100ar_camp_plains). Puts Griffons Bite into Bodahn's stock, unless his
+    cam100ar_camp_plains). Puts Griffon's Bite into Bodahn's stock, unless his
     store or the party already has it: sold back, it stays in the store; bought,
     it is not added again.
 */

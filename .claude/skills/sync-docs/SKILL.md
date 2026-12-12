@@ -39,8 +39,9 @@ Paths are inside `griffons-bite/`.
 
 | Fact | README.md | nexus/description.bbcode | nexus/summary.txt |
 |---|---|---|---|
-| One-line pitch | first paragraph | first paragraph | the whole file |
-| Inspiration: credit to A Kis Herceg, links to the build video and his channel | second paragraph | second paragraph | – |
+| Intro: every class can use every weapon, only attribute requirements limit it | first paragraph | first paragraph | – |
+| Pitch: a copy of Griffon's Beak for Rogues, wiki link, Bodahn | second paragraph | second paragraph | the whole file |
+| Inspiration: credit to A Kis Herceg, links to the build video and his channel | third paragraph | third paragraph | – |
 | Requirement, properties, set, compared with Griffon's Beak | "What it changes" table | "What it changes" table | no attribute requirements, properties briefly |
 | Bodahn sells it, not added twice (`griffons_bite_store`) | "What it changes" | "What it changes" | Bodahn |
 | Stays a battleaxe (property 10000, not a new base item): Lethality works | "What it changes" | "What it changes" | – |

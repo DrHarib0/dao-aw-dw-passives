@@ -1,8 +1,9 @@
-# Griffons Bite
+# Griffon's Bite
 
-A small Dragon Age: Origins mod: Griffons Bite, a copy of the battleaxe Griffon's Beak for
-rogues. It has no attribute requirements and has properties for rogues. Bodahn sells it in
-the party camp.
+Who said that Rogues must only use daggers or bows? One of the many features of Origins that was sadly dropped in the sequels is that all classes can use all weapon types. 
+The Arcane Warrior is the obvious example, but the possibilities are only limited by attribute requirements.
+
+This mod adds a copy of the [Griffon's Beak](https://dragonage.fandom.com/wiki/Griffon's_Beak) battleaxe, tailored for Rogues. It has no attribute requirements and bonuses suitable for an Assassin. Bodahn sells it in the party camp.
 
 The weapon was inspired by A Kis Herceg's awesome
 [two-handed assassin build](https://www.youtube.com/watch?v=71cv07YrfRQ). Check out
@@ -11,7 +12,7 @@ ideas that are a fun new way to play.
 
 ## What it changes
 
-| | Griffon's Beak (game) | Griffons Bite |
+| | Griffon's Beak (game) | Griffon's Bite |
 |---|---|---|
 | Weapon | Battleaxe, two-handed | Battleaxe, two-handed |
 | Requires | Strength | nothing (No attribute requirements) |

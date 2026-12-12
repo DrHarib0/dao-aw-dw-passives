@@ -1,6 +1,6 @@
-"""Build Griffons Bite from the game's own files.
+"""Build Griffon's Bite from the game's own files.
 
-Griffons Bite is a copy of Griffon's Beak (gen_im_wep_mel_bax_grf.uti, a two-handed battleaxe)
+Griffon's Bite is a copy of Griffon's Beak (gen_im_wep_mel_bax_grf.uti, a two-handed battleaxe)
 without attribute requirements, with properties for rogues. Bodahn sells it in camp.
 
 The requirement goes through the game's own item property "No attribute requirements"
@@ -36,7 +36,7 @@ ITEM = "griffons_bite"  # resource name and tag
 NAME_ID = 316100000
 DESCRIPTION_ID = 316100001
 STRINGS = {
-    NAME_ID: "Griffons Bite",
+    NAME_ID: "Griffon's Bite",
     DESCRIPTION_ID: (
         "A twin of the Grey Wardens' Griffon's Beak, forged for a Warden who fought with "
         "cunning rather than strength. Its balance lets any hand wield it, not just a strong "
