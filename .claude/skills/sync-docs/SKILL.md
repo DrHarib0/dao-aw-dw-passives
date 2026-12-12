@@ -29,7 +29,7 @@ Paths are inside `aw-dw-passives/`.
 | Talent IDs, copied ability, prerequisite, level, Dexterity | "What it changes" table | "What it changes" table | – |
 | How the originals are granted (area load, `runscript aw_dualweapon`) | "What it changes" | "What it changes" | – |
 | Respec safety check | "What it changes" | add it when it matters to players | – |
-| Installation | – | "Installation" | – |
+| Installation: extract into packages/core/override, the zip's folder (named like the mod's folder) | – | "Installation" | – |
 | Compatibility (no other mod needed, Dain's Fixes, IDs 316000–316003, Character Respecialization) | "Compatibility" | add it when it matters to players | – |
 | Building, committed build output | "Building" | – (GitHub link only) | – |
 
@@ -46,7 +46,7 @@ Paths are inside `griffons-bite/`.
 | Bodahn sells it, not added twice (`griffons_bite_store`) | "What it changes" | "What it changes" | Bodahn |
 | Stays a battleaxe (property 10000, not a new base item): Lethality works | "What it changes" | "What it changes" | – |
 | PRCSCR row 316100, string IDs 316100000–316100001 | "What it changes", "Compatibility" | – | – |
-| Installation | – | "Installation" | – |
+| Installation: extract into packages/core/override, the zip's folder (named like the mod's folder) | – | "Installation" | – |
 | Building, committed build output | "Building" | – (GitHub link only) | – |
 
 When a fact changes, change it in every column that has it, in the same commit. If one

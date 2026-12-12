@@ -1,8 +1,9 @@
 # Releases one of the repository's mods, the folder chosen as `mod`. Started by hand
 # (Actions → Release → Run workflow, or `gh workflow run release.yml -f mod=griffons-bite`,
 # with `-f version=1.0.0` for a version of your own): the next version from the conventional
-# commits that touch the mod's folder, the committed mod folder zipped, then the tag
-# "<mod>/v<version>" on that commit and a GitHub release with the changes since the last one
+# commits that touch the mod's folder, the committed mod folder zipped (inside a folder named
+# after the mod's folder, e.g. griffons-bite/), then the tag "<mod>/v<version>" on that commit
+# and a GitHub release with the changes since the last one
 # as notes (scripts/changelog.py), then the zip on Nexus as a new version of the mod's file,
 # with the same changes as its changelog (one entry per change: Nexus makes each line an
 # entry), and last the mod page's text from <mod>/nexus/ (nexus-page.yml).
@@ -113,15 +114,22 @@ jobs:
             [ -f "$compiled" ] || { echo "::error::$compiled is missing"; missing=1; }
           done
           exit "$missing"
+      # The files go into a folder named after the mod's folder in the repository, so a
+      # player who extracts the zip by hand into packages/core/override gets them in one
+      # folder of their own (the game reads the override folder's subfolders too).
       - name: Zip
         id: zip
         env:
           MOD: ${{ needs.version.outputs.mod_dir }}
+          FOLDER: ${{ inputs.mod }}
           NAME: ${{ needs.version.outputs.zip_name }}
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           zip="$NAME-$VERSION.zip"
-          zip -j -X "$zip" "$MOD"/*
+          mkdir -p "staging/$FOLDER"
+          cp -p "$MOD"/* "staging/$FOLDER/"
+          (cd staging && zip -r -X "../$zip" "$FOLDER")
+          unzip -l "$zip"
           echo "zip=$zip" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7
         with:
