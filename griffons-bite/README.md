@@ -42,7 +42,13 @@ archives, tables, item templates and talk tables. From the repository's root:
 
     python griffons-bite/scripts/build.py "<game folder>" griffons-bite/override/griffons-bite
 
-The script in `source/` is compiled with the Dragon Age toolset (module Core Game Resources).
+The script in `source/` is compiled with the Dragon Age toolset, module Single Player: saving
+it compiles it into `Documents\BioWare\Dragon Age\modules\Single Player\override\toolsetexport\`
+and into the same folder under the game's own `modules\single player\`. Move the `.ncs` from
+there into `override/griffons-bite/`, and delete both copies, or the game loads them too. The
+toolset also knows functions the game does not run, such as `GetItemPossessedBy`: the script
+compiles, but stops in the game with "cannot execute function" (`runscript` in the console
+shows it).
 
 The built mod, `override/griffons-bite/`, is committed: neither the files nor the script can
 be built without the game, so the release workflow only packages what is there.

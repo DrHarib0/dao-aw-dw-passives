@@ -21,9 +21,11 @@ void main()
     if (!IsObjectValid(oStore))
         return;
 
-    if (IsObjectValid(GetItemPossessedBy(oStore, GRB_ITEM_TAG)))
+    // CountItemsByTag, not GetItemPossessedBy: the toolset declares the latter, but the game
+    // does not implement it ("cannot execute function")
+    if (CountItemsByTag(oStore, GRB_ITEM_TAG) > 0)
         return;
-    if (IsObjectValid(GetItemPossessedBy(GetHero(), GRB_ITEM_TAG)))
+    if (CountItemsByTag(GetHero(), GRB_ITEM_TAG) > 0)
         return;
 
     CreateItemOnObject(GRB_ITEM, oStore, 1, "", TRUE);
