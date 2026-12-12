@@ -45,7 +45,9 @@ Paths are inside `griffons-bite/`.
 | Requirement, properties, set, compared with Griffon's Beak | "What it changes" table | "What it changes" table | no attribute requirements, properties briefly |
 | Bodahn sells it, not added twice (`griffons_bite_store`) | "What it changes" | "What it changes" | Bodahn |
 | Stays a battleaxe (property 10000, not a new base item): Lethality works | "What it changes" | "What it changes" | – |
-| PRCSCR row 316100, string IDs 316100000–316100001 | "What it changes", "Compatibility" | – | – |
+| PRCSCR row 316100 | "What it changes", "Compatibility" | – | – |
+| Cost and Bodahn's price | "What it changes" table | "What it changes" | – |
+| Name and description stored in the item, not in a talk table | "What it changes" | – | – |
 | Installation: extract into packages/core/override, the zip's folder (named like the mod's folder) | – | "Installation" | – |
 | Building, committed build output | "Building" | – (GitHub link only) | – |
 
@@ -59,9 +61,9 @@ side is deliberately left out (e.g. a build detail), say so in the commit messag
   source of truth.
 - **Names agree (aw-dw-passives):** talent names (Training, Finesse, Expert, Mastery) and the
   script name (`aw_dualweapon`) match `aw-dw-passives/source/`.
-- **Numbers agree (griffons-bite):** properties and their values, the PRCSCR ID, the
-  string IDs, the name and the store tag match `griffons-bite/scripts/build.py`
-  (`PROPERTIES`, `PRCSCR_ID`, `STRINGS`, `PRCSCR_ROW`) and
+- **Numbers agree (griffons-bite):** properties and their values, the cost, the PRCSCR ID,
+  the name and the store tag match `griffons-bite/scripts/build.py`
+  (`PROPERTIES`, `ITEM_CHANGES`, `PRCSCR_ID`, `NAME`, `PRCSCR_ROW`) and
   `griffons-bite/source/griffons_bite_store.nss`.
 - **Summary:** `<mod>/nexus/summary.txt` is one line. Nexus collapses line breaks and runs of
   spaces, and it must not be blank.

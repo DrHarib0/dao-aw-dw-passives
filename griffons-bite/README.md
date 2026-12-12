@@ -28,15 +28,16 @@ ideas that are a fun new way to play.
   (`itemprps.gda` row 10000), which Everd's weapons in the Proving also have. The item stays
   a Battleaxe (base item 40), so talents that look at the weapon treat it as one: Lethality
   works on it as on any other battleaxe.
-- `griffonsbite_en-us.tlk` holds the name and the description: string IDs 316100000 and
-  316100001.
+- The name and the description are stored in the item itself, not in a talk table: the game
+  loads a talk table only under the name of the game, a DLC or an AddIn, and ignores a loose
+  one in override with a name of its own.
 - `prcscr_griffonsbite.gda` runs `griffons_bite_store` when the party camp loads. If neither
   Bodahn's store nor the party has an item tagged `griffons_bite`, the script puts one into
   the store. Sold back, it stays in the store; bought, it is not added again.
 
 ## Building
 
-`scripts/build.py` builds the three files from the game's files, with nothing but Python 3
+`scripts/build.py` builds the two files from the game's files, with nothing but Python 3
 (tested with 3.14). The repository's shared `scripts/daofiles.py` reads and writes the game's
 archives, tables, item templates and talk tables. From the repository's root:
 
@@ -57,4 +58,4 @@ be built without the game, so the release workflow only packages what is there.
 
 - Needs no other mod. It changes no item of the game and adds to Bodahn's camp store
   without replacing it.
-- Uses PRCSCR row 316100 and string IDs 316100000–316100001.
+- Uses PRCSCR row 316100.

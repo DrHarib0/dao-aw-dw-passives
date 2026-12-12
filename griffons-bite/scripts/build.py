@@ -9,9 +9,7 @@ its own: the item stays a Battleaxe (base item 40), so every talent that looks a
 (Lethality, the two-handed talents) treats it as one.
 
 - griffons_bite.uti: the item, copied from Griffon's Beak with every field; only the fields in
-  ITEM_CHANGES, the properties and the set differ.
-- griffonsbite_en-us.tlk: its name and description, in the layout of the game's
-  core_en-us.tlk.
+  ITEM_CHANGES (its name and description among them), the properties and the set differ.
 - prcscr_griffonsbite.gda: runs griffons_bite_store when the party camp loads (same layout as
   BioWare's prcscr_o_shale.gda).
 
@@ -32,24 +30,23 @@ from daofiles import G3_INT, Gff3Field, Gff3Struct, LocString  # noqa: E402
 SOURCE_ITEM = "gen_im_wep_mel_bax_grf.uti"  # Griffon's Beak
 ITEM = "griffons_bite"  # resource name and tag
 
-# The talk table's strings: 316100000 and up is used by no talk table in the game
-NAME_ID = 316100000
-DESCRIPTION_ID = 316100001
-STRINGS = {
-    NAME_ID: "Griffon's Bite",
-    DESCRIPTION_ID: (
-        "A twin of the Grey Wardens' Griffon's Beak, forged for a Warden who fought with "
-        "cunning rather than strength. Its balance lets any hand wield it, not just a strong "
-        "arm, and it finds the gaps in armor that a heavier blow would miss."
-    ),
-}
+# The name and description are stored in the item itself, not in a talk table: the game
+# loads a talk table only under the name of the game, a DLC or an AddIn, so a loose
+# griffonsbite_en-us.tlk in override was never read (the item showed as "(griffons_bite)")
+ENGLISH = 0  # language of a text stored in the item
+NAME = "Griffon's Bite"
+DESCRIPTION = (
+    "A twin of the Grey Wardens' Griffon's Beak, forged for a Warden who fought with "
+    "cunning rather than strength. Its balance lets any hand wield it, not just a strong "
+    "arm, and it finds the gaps in armor that a heavier blow would miss."
+)
 
 # Fields of the item that differ from Griffon's Beak; base item, material, model and icon stay
 ITEM_CHANGES: dict[str, object] = {
     "TemplateResRef": ITEM,
     "Tag": ITEM,
-    "LocalizedName": LocString(NAME_ID),
-    "Description": LocString(DESCRIPTION_ID),
+    "LocalizedName": LocString(-1, [(ENGLISH, NAME)]),  # -1: no talk table string
+    "Description": LocString(-1, [(ENGLISH, DESCRIPTION)]),
     # 10 times Griffon's Beak's 1333. The game scales Cost into the price: Griffon's Beak
     # sells for 25,995 copper, so this should sell for about 26 gold
     "Cost": 13330,
@@ -105,12 +102,6 @@ def main() -> None:
         print(f"wrote {out / name}")
 
     write(f"{ITEM}.uti", build_item(daofiles.read_resource(data / "designeritems.erf", SOURCE_ITEM)))
-
-    core_tlk = (data / "talktables/core_en-us.tlk").read_bytes()
-    taken = set(STRINGS) & set(daofiles.read_tlk(core_tlk))
-    if taken:
-        sys.exit(f"core_en-us.tlk already uses the string ids {sorted(taken)}")
-    write("griffonsbite_en-us.tlk", daofiles.write_tlk(core_tlk, STRINGS))
 
     prcscr = daofiles.read_resource(
         game / "Offers/dao_prc_ocp_2/core/data/2da.erf", "prcscr_o_shale.gda"
