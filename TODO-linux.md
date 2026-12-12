@@ -9,17 +9,12 @@ yet. Already confirmed on Windows: Bodahn has it when you come to camp, the name
 description show, the tooltip lists all properties, any character can equip it, he asks
 20 gold 10 copper, and he adds no second one while a companion has it equipped.
 
-- A rogue with Lethality and Cunning above Strength: compare the damage on the character sheet
-  with and without Griffon's Bite equipped (look at damage, not attack or crit: the item also
-  gives +6 attack and +15% critical chance).
-- Find out how much damage a point of Cunning gives under Lethality, before the docs promise
-  more than "+4 Cunning". `combat_damage_h` computes
-  `Combat_Damage_GetAttributeBonus(attacker, hand, weapon) * GetWeaponAttributeBonusFactor(weapon)`,
-  but both functions are defined elsewhere, probably in `core_h`. Needs the toolset (Windows):
-  open and save `griffons_bite_store` unchanged, which exports `core_h.nss` and the other
-  headers to `packages\core\override\toolsetexport\`; read them, then empty that folder.
-  Don't use Tools > Export All: it exports the whole module (about 15,700 resources, hours)
-  into the module's override folder.
+- A rogue with Lethality and Cunning above Strength: the character sheet's damage should rise
+  by about 2.5 with Griffon's Bite's +4 Cunning, compared with the same weapon without it
+  (look at damage, not attack or crit). From `core_h`'s `Combat_Damage_GetAttributeBonus`:
+  Lethality swaps Strength for Cunning when Cunning is higher; the bonus is (attribute - 10)
+  times 50-75% for a two-handed main hand (the sheet shows 62.5%), times the weapon's
+  attribute factor (1.0 for battleaxes); battleaxes use Strength alone (`itemstats.gda`).
 
 ## Dual-Weapon talents for Arcane Warriors
 
