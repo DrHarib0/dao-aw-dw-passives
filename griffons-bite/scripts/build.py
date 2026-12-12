@@ -44,13 +44,15 @@ STRINGS = {
     ),
 }
 
-# Fields of the item that differ from Griffon's Beak; base item, material, cost, model and
-# icon stay
+# Fields of the item that differ from Griffon's Beak; base item, material, model and icon stay
 ITEM_CHANGES: dict[str, object] = {
     "TemplateResRef": ITEM,
     "Tag": ITEM,
     "LocalizedName": LocString(NAME_ID),
     "Description": LocString(DESCRIPTION_ID),
+    # 10 times Griffon's Beak's 1333. The game scales Cost into the price: Griffon's Beak
+    # sells for 25,995 copper, so this should sell for about 26 gold
+    "Cost": 13330,
 }
 
 # (itemprps.gda ID, power). Griffon's Beak has +damage vs. darkspawn (1511), kept here, and the

@@ -16,6 +16,11 @@ Delete this file in the same commit that adds the compiled script.
    - The tooltip shows: No attribute requirements, +6 attack, +15% melee critical chance,
      +4 Cunning, +4 damage vs. darkspawn.
    - A rogue with low Strength can equip it, and Lethality's Cunning damage applies.
+   - Its price is 10 times that of Griffon's Beak, which has a `Cost` field of 1333 (Griffon's
+     Bite: 13330) and sells for 25,995 copper (2 gold 59 silver 95 copper). Selling Griffon's
+     Bite should fetch about 26 gold (259,950 copper); if it fetches more, the game prices the
+     properties too. Buying it from Bodahn should cost about 10 times what Griffon's Beak
+     costs to buy. Note both prices, so the README and the Nexus page can state them.
 5. Commit the `.ncs`, delete this file in the same commit, and push, e.g.
    `build: compile the Bodahn store script for Griffon's Bite`.
 
